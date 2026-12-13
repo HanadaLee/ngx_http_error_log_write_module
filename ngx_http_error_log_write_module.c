@@ -39,7 +39,7 @@ static char *ngx_http_error_log_write(ngx_conf_t *cf, ngx_command_t *cmd,
 static ngx_int_t ngx_http_error_log_write_handler(ngx_http_request_t *r);
 
 
-static ngx_command_t ngx_http_error_log_write_commands[] = {
+static ngx_command_t  ngx_http_error_log_write_commands[] = {
 
     { ngx_string("error_log_write"),
       NGX_HTTP_MAIN_CONF|NGX_HTTP_SRV_CONF|NGX_HTTP_LOC_CONF
@@ -58,7 +58,7 @@ static ngx_command_t ngx_http_error_log_write_commands[] = {
 };
 
 
-static ngx_http_module_t ngx_http_error_log_write_module_ctx = {
+static ngx_http_module_t  ngx_http_error_log_write_module_ctx = {
     NULL,                                           /* preconfiguration */
     ngx_http_error_log_write_init,                  /* postconfiguration */
     NULL,                                           /* create main conf */
@@ -70,7 +70,7 @@ static ngx_http_module_t ngx_http_error_log_write_module_ctx = {
 };
 
 
-ngx_module_t ngx_http_error_log_write_module = {
+ngx_module_t  ngx_http_error_log_write_module = {
     NGX_MODULE_V1,
     &ngx_http_error_log_write_module_ctx,           /* module context */
     ngx_http_error_log_write_commands,              /* module directives */
@@ -135,6 +135,10 @@ ngx_http_error_log_write_handler(ngx_http_request_t *r)
             }
         }
 #endif
+
+        if (r->connection->log->log_level < entries[i].level) {
+            continue;
+        }
 
         if (ngx_http_complex_value(r, entries[i].message, &message)
             != NGX_OK)

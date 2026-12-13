@@ -19,7 +19,7 @@ select STDERR; $| = 1;
 select STDOUT; $| = 1;
 
 my $t = Test::Nginx->new()->has(qw/http rewrite ngx_expr_module
-	ngx_http_error_log_write_module/)->plan(10);
+	ngx_http_error_log_write_module/)->plan(13);
 
 $t->write_file_expand('nginx.conf', <<'EOF');
 
@@ -39,7 +39,10 @@ http {
         listen       127.0.0.1:8080;
         server_name  localhost;
 
+        error_log %%TESTDIR%%/warnings.log warn;
         error_log %%TESTDIR%%/module.log info;
+
+        error_log_write level=debug message=hidden:$remote_addr;
 
         expr selected str_eq $arg_log yes;
 
@@ -72,6 +75,11 @@ like(http_get('/inherit?value=beta'), qr/200 OK/,
 	'unconditional request succeeds');
 
 my $log = $t->read_file('module.log');
+my $warnings = $t->read_file('warnings.log');
+
+unlike($log, qr/hidden:/, 'debug message is filtered out');
+unlike($warnings, qr/local:GET/, 'info message skips the stricter log');
+like($warnings, qr/conditional:/, 'warn message reaches both logs');
 
 like($log, qr/\[info\].*local:GET/, 'location entry uses configured level');
 like($log, qr/\[warn\].*conditional:alpha/,
